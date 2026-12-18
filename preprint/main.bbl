@@ -1,0 +1,85 @@
+\begin{thebibliography}{10}
+
+\bibitem{AmyMaslovMosca2014}
+Matthew Amy, Dmitri Maslov, and Michele Mosca.
+\newblock Polynomial-time {$T$}-depth optimization of {Clifford+$T$} circuits
+  via matroid partitioning.
+\newblock {\em IEEE Transactions on Computer-Aided Design of Integrated
+  Circuits and Systems}, 33(10):1476--1489, 2014.
+
+\bibitem{AmyMosca2019RM}
+Matthew Amy and Michele Mosca.
+\newblock {$T$}-count optimization and {Reed--Muller} codes.
+\newblock {\em IEEE Transactions on Information Theory}, 65(8):4771--4784,
+  2019.
+
+\bibitem{BravyiKitaev2005}
+Sergey Bravyi and Alexei Kitaev.
+\newblock Universal quantum computation with ideal {Clifford} gates and noisy
+  ancillas.
+\newblock {\em Physical Review A}, 71(2):022316, 2005.
+
+\bibitem{CenkOzbudak2010}
+Murat Cenk and Ferruh {\"O}zbudak.
+\newblock On multiplication in finite fields.
+\newblock {\em Journal of Complexity}, 26(2):172--186, 2010.
+
+\bibitem{Cross2017OpenQASM}
+Andrew~W. Cross, Lev~S. Bishop, John~A. Smolin, and Jay~M. Gambetta.
+\newblock Open quantum assembly language.
+\newblock arXiv:1707.03429 [quant-ph], 2017.
+
+\bibitem{Edmonds1965Matroid}
+Jack Edmonds.
+\newblock Minimum partition of a matroid into independent subsets.
+\newblock {\em Journal of Research of the National Bureau of Standards Section
+  B}, 69B:67--72, 1965.
+
+\bibitem{Fisher2026VarTODD}
+Daniil Fisher, Valentin Khrulkov, Mikhail Saygin, Ivan Oseledets, and Stanislav
+  Straupe.
+\newblock {LLM}-guided evolutionary search for algebraic {$T$}-count
+  optimization.
+\newblock arXiv:2603.29894 [quant-ph], 2026.
+
+\bibitem{HeyfronCampbell2018TOD}
+Luke~E. Heyfron and Earl~T. Campbell.
+\newblock An efficient quantum compiler that reduces {$T$} count.
+\newblock {\em Quantum Science and Technology}, 4(1):015004, 2019.
+
+\bibitem{KauersMoosbauer2023}
+Manuel Kauers and Jakob Moosbauer.
+\newblock Flip graphs for matrix multiplication.
+\newblock In {\em Proceedings of the 2023 International Symposium on Symbolic
+  and Algebraic Computation (ISSAC '23)}, pages 381--388, 2023.
+
+\bibitem{Khoruzhii2026Tensor}
+Kirill Khoruzhii, Patrick Gel{\ss}, and Sebastian Pokutta.
+\newblock Tensor decomposition for non-{Clifford} gate minimization.
+\newblock arXiv:2602.15285 [quant-ph], 2026.
+
+\bibitem{Litinski2019Magic}
+Daniel Litinski.
+\newblock Magic state distillation: Not as costly as you think.
+\newblock {\em Quantum}, 3:205, 2019.
+
+\bibitem{Ruiz2025AlphaTensorQuantum}
+Francisco J.~R. Ruiz, Tuomas Laakkonen, Johannes Bausch, Matej Balog,
+  Mohammadamin Barekatain, Francisco J.~H. Heras, Alexander Novikov, Nathan
+  Fitzpatrick, Bernardino Romera-Paredes, John van~de Wetering, Alhussein
+  Fawzi, Konstantinos Meichanetzidis, and Pushmeet Kohli.
+\newblock Quantum circuit optimization with {AlphaTensor}.
+\newblock {\em Nature Machine Intelligence}, 7:374--385, 2025.
+
+\bibitem{Vandaele2025LowerTCount}
+Vivien Vandaele.
+\newblock Lower {$T$}-count with faster algorithms.
+\newblock {\em Quantum}, 9:1860, 2025.
+
+\bibitem{Vandaele2022FastTODD}
+Vivien Vandaele, Simon Martiel, and Timoth{\'e}e~Goubault de~Brugi{\`e}re.
+\newblock Phase polynomials synthesis algorithms for {NISQ} architectures and
+  beyond.
+\newblock {\em Quantum Science and Technology}, 7(4):045027, 2022.
+
+\end{thebibliography}

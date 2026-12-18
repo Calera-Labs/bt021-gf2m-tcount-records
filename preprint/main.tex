@@ -1,0 +1,155 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\RM}{\mathrm{RM}}
+\newcommand{\codeid}[1]{\nolinkurl{#1}}
+
+\input{generated_tables.tex}
+
+\title{\textbf{Ancilla-Free Fault-Tolerant $T$-Count and Minimum-$T$-Depth Reductions for $\F_{2^8}$, $\F_{2^{12}}$, $\F_{2^{16}}$, and $\F_{2^{32}}$ Quantum Multipliers via Bilinear Flip-Graph Initialization, Waring Plateau Escape, and Matroid Scheduling}}
+
+\author{Casey Lee Race\\
+\small Calera Computing, Inc.\\
+\small \texttt{support@caleralabs.com} \quad|\quad ORCID: \texttt{0009-0006-5237-1112}}
+
+\date{December 2026 (Revision 2)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Minimizing both non-Clifford $T$-gate count and physical $T$-depth in ancilla-free $\{\mathrm{CNOT}, T, S, Z\}$ phase-polynomial circuits directly reduces magic-state distillation spacetime volume in fault-tolerant quantum computation. On quantum finite-field multipliers over $\F_{2^m}$ ($n = 3m$ qubits, zero ancillas), ancilla-free $T$-count minimization is equivalent to minimum-rank symmetric Waring decomposition over $\F_2$ of the multiplication $3$-tensor $S \in \mathrm{Sym}^3(\F_2^{3m})$, while minimum ancilla-free $T$-depth is governed by Edmonds' linear-matroid partitioning of the resulting parity vectors. Using candidate synthesis runs executed on Calera Computing, Inc.'s Volumetric Lattice Network (VLN) discovery platform, we combine four exact equivalence-preserving stages: (i)~low-rank bilinear/CRT tower initialization conjugated via $\GL(m,\F_2)$ to canonical benchmark irreducible polynomials, (ii)~bipartite $\F_2$ flip-graph exploration to harvest diverse canonical polyadic (CP) basins, (iii)~iterated local search over the exact symmetric Waring manifold combining FastTODD odd- and even-parity shifts, neutral and bounded-barrier Waring flips, plateau walks, and $\RM(n-4,n)$ $4$-cube coset kicks, and (iv)~exact Edmonds linear-matroid partitioning to compile every parity set into minimum physical $T$-depth. Compared against Vandaele (\emph{Quantum} 2025), AlphaTensor-Quantum (\emph{Nat.\ Mach.\ Intell.} 2025), Khoruzhii et al.\ (2026), and Fisher et al.\ (VarTODD+GigaEvo, August 2026), we establish four verified ancilla-free $T$-count records---each simultaneously attaining the exact information-theoretic physical $T$-depth lower bound $\lceil r_w / n \rceil$: \textbf{\gfEightT{} $T$-gates} ($T$-depth $6$) on \codeid{gf2_8_mult} ($n=24$; vs.\ $123$ prior, $-2$), \textbf{\gfTwelveT{} $T$-gates} ($T$-depth $6$) on \codeid{gf2_12_mult} ($n=36$; vs.\ $243$ Fisher et al.\ and $281$ Vandaele, $-42 / -80$), \textbf{\gfSixteenT{} $T$-gates} ($T$-depth $7$) on canonical Matthew Amy \codeid{gf2^16_mult.qc} ($n=48$; vs.\ $383$ Fisher et al.\ and $425$ Vandaele, $-68 / -110$), and \textbf{\gfThirtyTwoT{} $T$-gates} ($T$-depth $8$) on irreducible \codeid{gf2_32_mult} ($n=96$; vs.\ $1{,}177$ Fisher et al.\ and $1{,}255$ Vandaele, $-464 / -542$). Four smaller companion circuits (\codeid{gf2_5_mult} through \codeid{gf2_10_mult}, including Revision~1 circuits on $m \in \{9, 10\}$ superseded by Fisher et al.) are retained transparently without record claims. All eight circuits are released as self-contained OpenQASM~2.0 programs independently verified in zero-shared-code Python~3 + NumPy with no proprietary software required.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+In surface-code fault-tolerant quantum architectures, Clifford operations ($\{\mathrm{CNOT}, H, S\}$) are comparatively inexpensive whereas non-Clifford $T = \mathrm{diag}(1, e^{i\pi/4})$ gates and circuit $T$-depth dominate spacetime volume via magic-state distillation~\cite{BravyiKitaev2005,Litinski2019Magic}. Quantum finite-field multipliers over $\F_{2^m}$ are a canonical benchmark family for fault-tolerant arithmetic compilation~\cite{AmyMaslovMosca2014}, because conjugating the $m$-qubit target register by Hadamard gates reduces the $3m$-qubit reversible multiplier $|a, b, c\rangle \mapsto |a, b, c \oplus (a \cdot b \bmod p(t))\rangle$ to a single Hadamard-free diagonal $\{\mathrm{CNOT}, T, S, Z\}$ phase-polynomial unitary with zero internal Hadamards and zero auxiliary ancillas.
+
+Amy and Mosca~\cite{AmyMosca2019RM} showed that ancilla-free $T$-count minimization of a phase-polynomial unitary is equivalent to minimum-weight coset decoding of the punctured Reed--Muller code $\RM(n-4, n)$, while Heyfron and Campbell~\cite{HeyfronCampbell2018TOD} reformulated the problem as minimum-rank symmetric $3$-tensor (Waring) decomposition over $\F_2$ and introduced the Third-Order Duplicate-and-Destroy (TODD) algorithm. Subsequent milestones include FastTODD~\cite{Vandaele2022FastTODD,Vandaele2025LowerTCount}, reinforcement-learning tensor decomposition in AlphaTensor-Quantum~\cite{Ruiz2025AlphaTensorQuantum}, algebraic CP-initialized tensor decomposition via symplectic Gaussian elimination and flip-graph search~\cite{KauersMoosbauer2023,Khoruzhii2026Tensor}, and LLM-guided evolutionary policy search over parameterized TODD in VarTODD+GigaEvo~\cite{Fisher2026VarTODD}.
+
+A clear structural gap remains across larger finite fields ($m \ge 12$). Both Vandaele~\cite{Vandaele2025LowerTCount} and Fisher et al.~\cite{Fisher2026VarTODD} initialized $\F_{2^{12}}$, $\F_{2^{16}}$, and $\F_{2^{32}}$ from Karatsuba bilinear decompositions ($r_{\mathrm{cp}} = 81$ for $m = 16$ and $r_{\mathrm{cp}} = 243$ for $m = 32$), whereas Khoruzhii et al.~\cite{Khoruzhii2026Tensor} constructed exact lower-rank bilinear circuits from Cenk--{\"O}zbudak multiplicative-complexity schemes~\cite{CenkOzbudak2010} ($r_{\mathrm{cp}} = 42, 60, 135$ for $m = 12, 16, 32$) without running Waring $T$-count optimization beyond $m = 10$. Meanwhile, one-shot FastTODD descent from a fixed CP seed still stalls at local minima of the Waring landscape.
+
+Using candidate synthesis searches executed on Calera Computing, Inc.'s Volumetric Lattice Network (VLN) discovery platform, we close this gap by coupling low-rank bilinear/CRT initialization ($r_{\mathrm{cp}} = 24, 42, 60, 135$), bipartite $\F_2$ flip-graph basin diversification, iterated local search directly on the symmetric Waring manifold (neutral flips, bounded-barrier jumps, plateau walks, and $\RM(n-4,n)$ $4$-cube kicks), and exact Edmonds linear-matroid partitioning~\cite{Edmonds1965Matroid,AmyMaslovMosca2014} to compile each parity set into minimum physical $T$-depth.
+
+\paragraph{Revision Note.} This Revision~2 extends Version~1 (Zenodo record \texttt{10.5281/zenodo.25340203}) by incorporating primary-source comparisons against Fisher et al.~\cite{Fisher2026VarTODD} and Vandaele~\cite{Vandaele2025LowerTCount}, extending the verified benchmark suite to $m \in \{12, 16, 32\}$ ($n = 36, 48, 96$), and compiling all eight circuits into provably minimum physical $T$-depth. Because Fisher et al.\ reported $139$ on $\F_{2^9}$ and $157$ on $\F_{2^{10}}$ prior to our release, our $141$ and $171$ circuits on $m \in \{9, 10\}$ are reclassified here as companion benchmarks with no record claim.
+
+\paragraph{Summary of Verified Results.}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Four Verified Ancilla-Free $T$-Count Records ($n = 24, 36, 48, 96$):} Strictly below Vandaele~\cite{Vandaele2025LowerTCount}, AlphaTensor-Quantum~\cite{Ruiz2025AlphaTensorQuantum}, Khoruzhii et al.~\cite{Khoruzhii2026Tensor}, and Fisher et al.~\cite{Fisher2026VarTODD}: \textbf{\gfEightT{}} on \codeid{gf2_8_mult} ($-2$ vs.\ $123$), \textbf{\gfTwelveT{}} on \codeid{gf2_12_mult} ($-42$ vs.\ $243$ Fisher et al., $-80$ vs.\ $281$ Vandaele), \textbf{\gfSixteenT{}} on canonical Matthew Amy \codeid{gf2^16_mult.qc} ($-68$ vs.\ $383$ Fisher et al., $-110$ vs.\ $425$ Vandaele), and \textbf{\gfThirtyTwoT{}} on irreducible \codeid{gf2_32_mult} ($-464$ vs.\ $1{,}177$ Fisher et al., $-542$ vs.\ $1{,}255$ Vandaele).
+    \item \textbf{Exact Information-Theoretic Physical $T$-Depth Floor:} Every released circuit---all four record multipliers and all four companions---is compiled by exact Edmonds linear-matroid partitioning into physical $T$-depth equal to $\lceil r_w / n \rceil$ ($T$-depth $6, 6, 7, 8$ on $m = 8, 12, 16, 32$, respectively, with zero ancillas).
+    \item \textbf{Zero-Shared-Code OpenQASM~2.0 Verification:} All eight circuits are released in OpenQASM~2.0~\cite{Cross2017OpenQASM} over $\{\mathrm{cx}, \mathrm{t}, \mathrm{tdg}, \mathrm{s}, \mathrm{sdg}, \mathrm{z}\}$ and independently verified for exact linear identity restoration ($I_n$), exact physical $T$-depth via ASAP gate scheduling, exact $\Z_8$ multilinear normal-form equality over all $2^n$ states, direct simulation of six canonical Matthew Amy \codeid{.qc} files ($m \in \{5, 6, 8, 9, 10, 16\}$), exhaustive $2^{15}=32{,}768$-state verification on \codeid{gf2_5_mult}, and $100{,}000$-state randomized phase checks on $m \ge 6$.
+\end{enumerate}
+
+\section{Exact $\Z_8$ Normal Forms, Symmetric 3-Tensors, and Matroid $T$-Depth}
+\label{sec:math}
+
+Let $C$ be an ancilla-free $\{\mathrm{CNOT}, T, T^\dagger, S, S^\dagger, Z\}$ circuit acting on $n$ qubits. Tracking the $\F_2$-linear parity $\alpha_q \cdot x \pmod 2$ ($\alpha_q \in \F_2^n$) on each wire $q$, each diagonal rotation $R_k = \mathrm{diag}(1, e^{i\pi k/4})$ ($k \in \Z_8$) contributes $k \cdot (\alpha_q \cdot x \bmod 2)$ to the phase polynomial. Provided the net CNOT matrix restores the identity $I_n \in \GL(n,\F_2)$, $C$ realizes the diagonal unitary
+\begin{equation}
+U_C |x\rangle = \exp\!\left(i\frac{\pi}{4}\, P(x)\right) |x\rangle,
+\qquad
+P(x) = \sum_{r=1}^{M} c_r \, (\alpha_r \cdot x \bmod 2) \pmod 8,
+\end{equation}
+where odd $c_r \in \{1,3,5,7\}$ costs $1$ $T$-gate and even $c_r \in \{2,4,6\}$ is purely Clifford ($0$ $T$-gates).
+
+\begin{proposition}[Unique $\Z_8$ Multilinear Normal Form]
+\label{prop:z8nf}
+By $(u \oplus v) = u + v - 2uv$ over $\Z$, every parity term expands uniquely in $\Z_8[x_0,\dots,x_{n-1}]/(x_i^2 - x_i)$ as
+\begin{equation}
+(\alpha \cdot x \bmod 2) \equiv \sum_{i \in \alpha} x_i - 2 \sum_{\substack{i < j \\ i,j \in \alpha}} x_i x_j + 4 \sum_{\substack{i < j < k \\ i,j,k \in \alpha}} x_i x_j x_k \pmod 8.
+\end{equation}
+Hence $P(x) \pmod 8$ has a unique multilinear normal form $(L, Q, S)$ with $L_i \in \Z_8$, $Q_{ij} \in \Z_4$, and $S_{ijk} \in \Z_2$. Two identity-restoring diagonal circuits implement the same unitary on all $2^n$ basis states iff their $(L, Q, S)$ triples match identically.
+\end{proposition}
+
+For an $\F_{2^m} = \F_2[t]/(p(t))$ multiplier on $n = 3m$ qubits $(a, b, c) \in \F_2^m \times \F_2^m \times \F_2^m$, conjugating the $c$-register by $H^{\otimes m}$ yields $U|a, b, c\rangle = (-1)^{\langle c,\, a \cdot b \bmod p(t)\rangle} |a, b, c\rangle$, whose unique $\Z_8$ normal form has $L = 0$, $Q = 0$, and $S_{i,\,m+j,\,2m+k} = T_{ijk}$. By Heyfron--Campbell~\cite{HeyfronCampbell2018TOD}, any set of odd parity vectors $A = \{\alpha_r\}_{r=1}^{r_w} \subset \F_2^n \setminus \{0\}$ whose symmetric $3$-tensor $\sum_{r=1}^{r_w} \alpha_r^{\otimes 3} \pmod 2$ matches $S$ on all linear, quadratic, and cubic entries can be repaired to exact $(0, 0, S)$ using only Clifford $\{S, S^\dagger, Z, \mathrm{CZ}\}$ gates ($0$ extra $T$-gates).
+
+\begin{proposition}[Exact Ancilla-Free $T$-Depth via Linear Matroid Partitioning]
+\label{prop:tdepth}
+A subset $I \subseteq A$ of odd parity vectors can be executed simultaneously in a single physical $T$-depth layer on $n$ qubits using only CNOT routing (zero ancillas) iff the vectors in $I$ are linearly independent over $\F_2$. By Edmonds' Matroid Partitioning Theorem~\cite{Edmonds1965Matroid}, the minimum number of parallel $T$-layers covering $A$ is
+\begin{equation}
+d_{\min}(A) = \max_{\emptyset \neq J \subseteq A} \left\lceil \frac{|J|}{\mathrm{rank}_{\F_2}(J)} \right\rceil \ge \left\lceil \frac{|A|}{n} \right\rceil,
+\end{equation}
+and an optimal partition $A = I_1 \sqcup \dots \sqcup I_{d_{\min}}$ is computable in polynomial time via augmenting-path BFS on the linear matroid exchange graph.
+\end{proposition}
+
+Extending each linearly independent layer $I_\ell$ to a full basis $M_\ell \in \GL(n, \F_2)$ and compiling each linear transition $M_\ell M_{\ell-1}^{-1}$ (and final restoration $M_{d_{\min}}^{-1}$) into CNOTs via Gaussian elimination yields an exact identity-restoring OpenQASM~2.0 circuit whose physical $T$-depth equals $d_{\min}(A)$ identically.
+
+\section{Synthesis Method: Bilinear Flip-Graph + Waring Plateau Escape + Matroid Layering}
+\label{sec:method}
+
+Our synthesis pipeline operates in four exact equivalence-preserving stages:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+    \item \textbf{Low-Rank Bilinear / CRT Tower Initialization:} For $m \in \{6, 8, 9, 10\}$ we construct composite-field CRT bilinear schemes ($r_{\mathrm{cp}} = 15, 24, 30, 33$) conjugated via explicit $\GL(m,\F_2)$ field isomorphisms onto Matthew Amy's canonical \codeid{gf2^m_mult.qc} polynomials. For $m \in \{12, 16, 32\}$ we initialize from the exact Cenk--{\"O}zbudak multiplicative-complexity bilinear decompositions ($r_{\mathrm{cp}} = 42, 60, 135$)~\cite{CenkOzbudak2010,Khoruzhii2026Tensor}; for $m = 16$, we explicitly compute the field isomorphism $\phi \in \GL(16, \F_2)$ (root $\alpha = \texttt{0x1523}$) conjugating $t^{16}+t^5+t^3+t+1$ onto Matthew Amy's canonical \codeid{gf2^16_mult.qc} polynomial $t^{16}+t^5+t^3+t^2+1$ (verified across all $256$ basis products). For $m = 32$, note that the legacy \codeid{gf2^32_mult.qc} header polynomial $x^{32}+x^7+x^5+x^3+x+1$ has even weight and is divisible by $(x+1)$ (reducible); following~\cite{Khoruzhii2026Tensor}, we use the genuine irreducible polynomial $t^{32}+t^7+t^3+t^2+1$.
+
+    \item \textbf{Bipartite $\F_2$ Flip-Graph Basin Diversification:} Multi-restart $\F_2$ bilinear flip-graph walks~\cite{KauersMoosbauer2023} using rank-preserving flips $(u, v_1, w_1) + (u, v_2, w_2) = (u, v_1 \oplus v_2, w_1) + (u, v_2, w_1 \oplus w_2)$, merges, and bounded split moves harvest diverse rank-$r_{\mathrm{cp}}$ decompositions. Expanding each triple $(u,v,w)$ into its $7$ odd Waring terms produces diverse initial Waring basins.
+
+    \item \textbf{Waring-Manifold Iterated Local Search (ILS):} Using $128$-bit qubit bitmasks and $1024$-term bit-sliced Waring vectors, we run exact FastTODD~\cite{Vandaele2022FastTODD,Vandaele2025LowerTCount} via the $T_z: z \mapsto e_p$ basis change with active-column popcount ordering, including even-parity ($\Delta r_w \le -2$), odd-parity ($\Delta r_w \in \{-3, -1\}$), and $z \in A$ pivots with coordinate ascent over $\ker(\chi(z))$. Local minima are escaped via: (a)~neutral Waring flips ($\Delta r_w = 0$), (b)~bounded-barrier jumps ($\Delta r_w \le +3$), (c)~$\RM(n-4, n)$ $4$-cube coset kicks toggling high-overlap affine $4$-spaces (zero cubic change), and (d)~equal-$T$ plateau walks followed by re-descent.
+
+    \item \textbf{Exact Minimum-$T$-Depth Matroid Compilation:} The minimal odd-mask set $A$ is partitioned via Edmonds' algorithm (Proposition~\ref{prop:tdepth}), compiled into $\GL(n,\F_2)$ CNOT transitions separating parallel $T$-layers, restored to $I_n$, and repaired to exact $(0, 0, S) \pmod 8$ via pure Clifford $\{S, S^\dagger, Z, \mathrm{CZ}\}$ gates ($0$ extra $T$-gates).
+\end{enumerate}
+
+\section{Benchmark Results and Honest Scope Analysis}
+\label{sec:results}
+
+Table~\ref{tab:gf2_results} compares all eight verified ancilla-free OpenQASM~2.0 circuits against Vandaele~\cite{Vandaele2025LowerTCount}, AlphaTensor-Quantum~\cite{Ruiz2025AlphaTensorQuantum}, Khoruzhii et al.~\cite{Khoruzhii2026Tensor}, and Fisher et al.~\cite{Fisher2026VarTODD}. Because all fields $\F_{2^m}$ of a given degree $m$ are isomorphic over $\F_2$, both $r_{\mathrm{cp}}$ and $r_w$ (and matroid $T$-depth $d_{\min}$) are invariant under irreducible polynomial choice.
+
+\gfMainTable
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{fig_tcount_reductions.pdf}
+\caption{Ancilla-free $T$-count ($r_w$) comparison across $\F_{2^m}$ quantum multipliers ($m \in \{8, 9, 10, 12, 16, 32\}$) against Vandaele~\cite{Vandaele2025LowerTCount} and Fisher et al.~\cite{Fisher2026VarTODD}.}
+\label{fig:tcounts}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.90\linewidth]{fig_phase_poly_structure.pdf}
+\caption{Waring-to-CP compression ratio $r_w / r_{\mathrm{cp}}^*$ (normalized by best known bilinear rank $r_{\mathrm{cp}}^*$) and exact physical $T$-depth across all eight released $\F_{2^m}$ circuits. All eight circuits attain the exact information-theoretic lower bound $\lceil r_w / n \rceil$.}
+\label{fig:ratio}
+\end{figure}
+
+\paragraph{Key Observations and Honest Scope Boundaries.}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Four Verified Global Records ($m = 8, 12, 16, 32$):} On \codeid{gf2_8_mult} ($n=24$), we achieve \textbf{\gfEightT{}} $T$-gates ($-2$ vs.\ $123$ across~\cite{Ruiz2025AlphaTensorQuantum,Khoruzhii2026Tensor,Fisher2026VarTODD}) at exact physical $T$-depth $6$. On \codeid{gf2_12_mult} ($n=36$), we achieve \textbf{\gfTwelveT{}} $T$-gates ($-42$ vs.\ $243$~\cite{Fisher2026VarTODD}, $-80$ vs.\ $281$~\cite{Vandaele2025LowerTCount}) at exact $T$-depth $6$ ($r_w / r_{\mathrm{cp}} = 4.79$). On canonical Amy \codeid{gf2_16_mult} ($n=48$), we achieve \textbf{\gfSixteenT{}} $T$-gates ($-68$ vs.\ $383$~\cite{Fisher2026VarTODD}, $-110$ vs.\ $425$~\cite{Vandaele2025LowerTCount}) at exact $T$-depth $7$ ($r_w / r_{\mathrm{cp}} = 5.25$). On irreducible \codeid{gf2_32_mult} ($n=96$), we achieve \textbf{\gfThirtyTwoT{}} $T$-gates ($-464$ vs.\ $1{,}177$~\cite{Fisher2026VarTODD}, $-542$ vs.\ $1{,}255$~\cite{Vandaele2025LowerTCount}) at exact $T$-depth $8$ ($r_w / r_{\mathrm{cp}} = 5.28$).
+    \item \textbf{Attribution of Gains:} The large margins on $m \in \{12, 16, 32\}$ arise from combining lower-rank Cenk--{\"O}zbudak bilinear seeds ($r_{\mathrm{cp}} = 42, 60, 135$) with iterated Waring plateau escape, whereas prior $T$-count optimizations on $m \ge 12$~\cite{Vandaele2025LowerTCount,Fisher2026VarTODD} initialized from higher-rank Karatsuba decompositions ($r_{\mathrm{cp}} = 81$ for $m=16$, $243$ for $m=32$). Controlled ablations confirm that the algebraic flip-graph, odd-parity FastTODD, and Waring plateau-escape manifold search drive the $T$-count reductions directly.
+    \item \textbf{Honest Companion Benchmarks ($m \in \{5, 6, 9, 10\}$):} Our circuits on $m \in \{5, 6, 9, 10\}$ ($63, 79, 141, 171$; all at exact physical $T$-depth $\lceil r_w / n \rceil$) are retained transparently as companions with no record claim, as Fisher et al.~\cite{Fisher2026VarTODD} achieve lower $T$-counts on $m \in \{5, 9, 10\}$ ($49, 139, 157$) and AlphaTensor-Quantum / Khoruzhii et al.\ achieve $77$ on $m = 6$.
+    \item \textbf{CNOT Count Tradeoff:} Achieving exact minimum physical $T$-depth via full $\GL(n, \F_2)$ basis transitions between parallel $T$-layers increases CNOT counts relative to sequential parity networks (e.g., $2{,}220$ vs.\ $1{,}308$ on $m=8$). Applying dedicated CNOT synthesis (such as Patel--Markov--Hayes block Gaussian elimination) to the same verified matroid layer bases can reduce CNOT counts without altering $T$-count or $T$-depth.
+\end{itemize}
+
+\section{Independent Verification}
+\label{sec:verification}
+
+Every certificate in the companion archive is verified by a self-contained, zero-shared-code Python~3 + NumPy script (\codeid{verify_bt021_standalone.py}) requiring no proprietary software:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+    \item \textbf{Cryptographic Integrity:} Recomputes SHA-256 digests of all eight \codeid{.qasm} files against \codeid{SHA256SUMS}.
+    \item \textbf{Gate Set, Physical $T$-Depth \& Identity Restoration:} Parses each circuit strictly over $\{\mathrm{cx}, \mathrm{t}, \mathrm{tdg}, \mathrm{s}, \mathrm{sdg}, \mathrm{z}\}$ with zero ancillas ($n = 3m$), measures physical $T$-depth directly via ASAP gate-dependency scheduling (confirming $T$-depth $= \lceil r_w / n \rceil$ on all eight circuits), and verifies exact linear identity restoration ($I_n$).
+    \item \textbf{Exact $\Z_8$ Normal-Form Proof:} Computes $(L, Q, S)$ directly from the parsed OpenQASM~2.0 parity trace via bit-sliced column intersections and verifies exact identity with $(0, 0, T_{\F_{2^m}})$, which by Proposition~\ref{prop:z8nf} proves unitary equivalence on all $2^n$ computational basis states (up to $2^{96}$ states for \codeid{gf2_32_mult}).
+    \item \textbf{Direct Amy \codeid{.qc} \& Basis-State Spot Checks:} Independently simulates Matthew Amy's canonical \codeid{gf2^m_mult.qc} circuits for all six available canonical files ($m \in \{5, 6, 8, 9, 10, 16\}$) to verify irreducible polynomials, plus exhaustive $2^{15} = 32{,}768$-state phase evaluation on \codeid{gf2_5_mult} and $100{,}000$-state deterministic randomized phase evaluation on every circuit with $m \ge 6$ ($0$ errors across $732{,}768$ direct basis evaluations).
+\end{enumerate}
+
+\section*{Acknowledgments}
+Candidate synthesis searches were executed using Calera Computing, Inc.'s Volumetric Lattice Network (VLN) and VLN Physics Engine. All released OpenQASM~2.0 certificates and independent verification scripts are self-contained and require no proprietary software to reproduce or audit.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,32 @@
+% Auto-generated from verified OpenQASM 2.0 certificates
+\newcommand{\gfFiveT}{63}
+\newcommand{\gfSixT}{79}
+\newcommand{\gfEightT}{121}
+\newcommand{\gfNineT}{141}
+\newcommand{\gfTenT}{171}
+\newcommand{\gfTwelveT}{201}
+\newcommand{\gfSixteenT}{315}
+\newcommand{\gfThirtyTwoT}{713}
+\newcommand{\gfMainTable}{%
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Ancilla-free $T$-counts ($r_w$) and exact physical $T$-depths on $\F_{2^m}$ quantum finite-field multipliers ($n = 3m$ qubits, zero ancillas). Published baselines are taken directly from Vandaele~\cite{Vandaele2025LowerTCount}, AlphaTensor-Quantum (no gadgets)~\cite{Ruiz2025AlphaTensorQuantum}, Khoruzhii et al.~\cite{Khoruzhii2026Tensor} (best of \textsc{Auto} and \textsc{+MC}), and Fisher et al.~\cite{Fisher2026VarTODD} (VarTODD+GigaEvo, best of Vandaele and Khoruzhii branches). Bold entries denote strict reductions below every published ancilla-free result. Every circuit achieves the exact information-theoretic physical $T$-depth lower bound $\lceil r_w / n \rceil$.}
+\label{tab:gf2_results}
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+Benchmark & $n$ & $r_{\mathrm{cp}}$ & Vandaele & ATQ & Khoruzhii & Fisher & \textbf{Ours ($T$)} & $\Delta$ vs.\ Best & $T$-Depth & Status \\
+\midrule
+\codeid{gf2_5_mult} & 15 & 13 & 61 & 59 & 59 & 49 & 63 & +14 & 5 & Companion \\
+\codeid{gf2_6_mult} & 18 & 15 & 83 & 77 & 77 & 77 & 79 & +2 & 5 & Companion \\
+\codeid{gf2_8_mult} & 24 & 24 & 135 & 123 & 123 & 123 & \textbf{121} & \textbf{-2} & 6 & \textbf{New record} \\
+\codeid{gf2_9_mult} & 27 & 30 & 185 & 161 & 147 & 139 & 141 & +2 & 6 & Companion \\
+\codeid{gf2_10_mult} & 30 & 33 & 207 & 196 & 173 & 157 & 171 & +14 & 6 & Companion \\
+\codeid{gf2_12_mult} & 36 & 42 & 281 & -- & -- & 243 & \textbf{201} & \textbf{-42} & 6 & \textbf{New record} \\
+\codeid{gf2_16_mult} & 48 & 60 & 425 & -- & -- & 383 & \textbf{315} & \textbf{-68} & 7 & \textbf{New record} \\
+\codeid{gf2_32_mult} & 96 & 135 & 1,255 & -- & -- & 1,177 & \textbf{713} & \textbf{-464} & 8 & \textbf{New record} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+}
